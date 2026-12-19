@@ -107,9 +107,7 @@ public class DiscoveryStorage {
             oresData.add(new BlockData.SerializableBlockData(Component.translatable(block.getDescriptionId()).getString(),
                     Objects.requireNonNull(ForgeRegistries.BLOCKS.getKey(block)).toString(),
                     (RANDOM.nextInt(255) << 16) + (RANDOM.nextInt(255) << 8) + RANDOM.nextInt(255),
-                    // Ores found through the tag must be drawn right away, otherwise a
-                    // fresh install outlines nothing at all.
-                    true,
+                    false,
                     orderTrack++)
             );
         }

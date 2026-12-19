@@ -41,9 +41,9 @@
   the view distance changes; block updates that bypass `setBlock`, chunk
   load/unload and a slow consistency pass are all covered
 - Outlines outside the scanned area are removed instead of being drawn
-- A fresh install drew nothing: the ore list seeded from the ore tag was
-  created disabled for every entry, so outlines only appeared after ticking
-  entries by hand
+- Outlines vanished once the player left the chunk range around the origin:
+  section keys were shifted a second time, so the scan read chunk (0, 0)
+  and rejected every other chunk
 - Search box tooltips wrap at a fixed width instead of overflowing on small
   windows or large GUI scales
 

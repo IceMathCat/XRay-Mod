@@ -278,8 +278,8 @@ public final class XrayWorldCache {
             SectionData data = entry.getValue();
             int sectionX = SectionPos.x(entry.getLongKey());
             int sectionZ = SectionPos.z(entry.getLongKey());
-            int chunkX = sectionX >> 4;
-            int chunkZ = sectionZ >> 4;
+            int chunkX = sectionX;
+            int chunkZ = sectionZ;
             if (Math.abs(chunkX - chunkPos.x) > range || Math.abs(chunkZ - chunkPos.z) > range) {
                 if (removed == null) {
                     removed = new LongArrayList();
@@ -328,13 +328,16 @@ public final class XrayWorldCache {
         int sectionY = SectionPos.y(key);
         int sectionZ = SectionPos.z(key);
 
-        if (!isInRange(sectionX >> 4, sectionZ >> 4)) {
+        // Section keys carry the chunk coordinate in the x/z slots, since one
+        // section column spans exactly one chunk; shifting again read chunk
+        // (0, 0) and rejected everything once the player left its vicinity.
+        if (!isInRange(sectionX, sectionZ)) {
             return;
         }
 
         // Never force a load here: an unloaded chunk is handled by the
         // ChunkEvent.Load hook instead.
-        ChunkAccess loaded = level.getChunk(sectionX >> 4, sectionZ >> 4, ChunkStatus.FULL, false);
+        ChunkAccess loaded = level.getChunk(sectionX, sectionZ, ChunkStatus.FULL, false);
         if (!(loaded instanceof LevelChunk chunk) || chunk.isEmpty()) {
             return;
         }
