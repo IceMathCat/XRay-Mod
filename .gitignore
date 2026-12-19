@@ -27,3 +27,6 @@ CREDITS-fml.txt
 classes/
 .DS_Store
 /logs/
+
+# generated pinyin index (*.txt above would hide it)
+!src/main/resources/assets/xray/pinyin.txt

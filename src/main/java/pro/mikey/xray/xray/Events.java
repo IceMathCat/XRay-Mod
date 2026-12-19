@@ -2,21 +2,26 @@ package pro.mikey.xray.xray;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.level.BlockEvent;
 
 public class Events {
-    public static void breakBlock(BlockPos pos, BlockState blockState) {
-        RenderEnqueue.checkBlock(pos, blockState, !blockState.isAir());
+    /** Called whenever the client level reports a new state for a position. */
+    public static void onBlockStateChanged(BlockPos pos, BlockState state) {
+        XrayWorldCache.get().blockChanged(pos, state);
     }
 
     public static void tickEnd(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && Minecraft.getInstance().player != null && Minecraft.getInstance().level != null) {
-            Controller.requestBlockFinder(false);
+        if (event.phase != TickEvent.Phase.END) {
+            return;
         }
+
+        if (Minecraft.getInstance().player == null || Minecraft.getInstance().level == null) {
+            return;
+        }
+
+        XrayWorldCache.get().tick();
     }
 
     public static void onWorldRenderLast(RenderLevelStageEvent event) {
@@ -25,7 +30,6 @@ public class Events {
         }
 
         if (Controller.isXRayActive() && Minecraft.getInstance().player != null) {
-            // this is a world pos of the player
             Render.renderBlocks(event);
         }
     }

@@ -24,6 +24,10 @@ loom {
 }
 
 repositories {
+    maven {
+        // Forge 1.20.1 publishes under the neoforged group.
+        url "https://maven.neoforged.net/releases"
+    }
 }
 
 def replaceProperties = [

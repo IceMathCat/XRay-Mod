@@ -34,6 +34,7 @@ import pro.mikey.xray.gui.utils.GuiBase;
 import pro.mikey.xray.gui.utils.ScrollingList;
 import pro.mikey.xray.gui.utils.SupportButton;
 import pro.mikey.xray.keybinding.KeyBindings;
+import pro.mikey.xray.search.BlockSearchIndex;
 import pro.mikey.xray.store.BlockStore;
 import pro.mikey.xray.utils.BlockData;
 import pro.mikey.xray.xray.Controller;
@@ -191,11 +192,7 @@ public class GuiSelectionScreen extends GuiBase {
             return;
         }
 
-        this.itemList = this.originalList.stream()
-                .filter(b -> b.getEntryName().toLowerCase().contains(search.getValue().toLowerCase()))
-                .collect(Collectors.toCollection(ArrayList::new));
-
-        this.itemList.sort(Comparator.comparingInt(BlockData::getOrder));
+        this.itemList = new ArrayList<>(BlockSearchIndex.get().filter(this.originalList, BlockData::getBlockName, search.getValue()));
 
         this.scrollList.updateEntries(this.itemList);
         lastSearch = search.getValue();
@@ -233,6 +230,10 @@ public class GuiSelectionScreen extends GuiBase {
 
         if (!search.isFocused() && search.getValue().equals(""))
             graphics.drawString(getFontRender(), I18n.get("xray.single.search"), getWidth() / 2 - 130, getHeight() / 2 - 101, Color.GRAY.getRGB());
+
+        if (search.isMouseOver(x, y)) {
+            graphics.renderTooltip(getFontRender(), Component.translatable("xray.tooltips.search"), x, y);
+        }
     }
 
     @Override

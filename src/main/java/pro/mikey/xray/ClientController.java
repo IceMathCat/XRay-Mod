@@ -5,8 +5,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.level.ChunkEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
@@ -20,6 +23,7 @@ import pro.mikey.xray.store.GameBlockStore;
 import pro.mikey.xray.utils.BlockData;
 import pro.mikey.xray.xray.Controller;
 import pro.mikey.xray.xray.Events;
+import pro.mikey.xray.xray.XrayWorldCache;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +48,9 @@ public class ClientController {
 
         MinecraftForge.EVENT_BUS.addListener(Events::tickEnd);
         MinecraftForge.EVENT_BUS.addListener(Events::onWorldRenderLast);
+        MinecraftForge.EVENT_BUS.addListener(ClientController::onChunkLoad);
+        MinecraftForge.EVENT_BUS.addListener(ClientController::onChunkUnload);
+        MinecraftForge.EVENT_BUS.addListener(ClientController::onLevelUnload);
 
     }
 
@@ -80,5 +87,23 @@ public class ClientController {
 
     private static void onLoadComplete(FMLLoadCompleteEvent event) {
         ClientController.gameBlockStore.populate();
+    }
+
+    private static void onChunkLoad(ChunkEvent.Load event) {
+        if (event.getLevel() instanceof Level level && level.isClientSide()) {
+            XrayWorldCache.get().chunkLoaded(event.getChunk());
+        }
+    }
+
+    private static void onChunkUnload(ChunkEvent.Unload event) {
+        if (event.getLevel() instanceof Level level && level.isClientSide()) {
+            XrayWorldCache.get().chunkUnloaded(event.getChunk());
+        }
+    }
+
+    private static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof Level level && level.isClientSide()) {
+            XrayWorldCache.get().clear();
+        }
     }
 }

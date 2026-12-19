@@ -3,9 +3,7 @@ package pro.mikey.xray.store;
 import pro.mikey.xray.xray.Controller;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
@@ -25,15 +23,16 @@ public class GameBlockStore {
         if( this.store.size() != 0 )
             return;
 
-        for ( Item item : ForgeRegistries.ITEMS ) {
-            if( !(item instanceof net.minecraft.world.item.BlockItem) )
-                continue;
-
-            Block block = Block.byItem(item);
-            if ( item == Items.AIR || block == Blocks.AIR || Controller.blackList.contains(block) )
+        // Iterate the block registry so blocks without an item form (modded
+        // technical blocks, fluids holders, ...) are searchable as well.
+        for ( Block block : ForgeRegistries.BLOCKS ) {
+            if ( block == Blocks.AIR || block == Blocks.CAVE_AIR || block == Blocks.VOID_AIR )
                 continue; // avoids troubles
 
-            store.add(new BlockWithItemStack(block, new ItemStack(item)));
+            if ( Controller.blackList.contains(block) )
+                continue;
+
+            store.add(new BlockWithItemStack(block, new ItemStack(block)));
         }
     }
 

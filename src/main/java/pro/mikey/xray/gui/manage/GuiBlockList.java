@@ -1,7 +1,5 @@
 package pro.mikey.xray.gui.manage;
 
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,13 +13,13 @@ import pro.mikey.xray.ClientController;
 import pro.mikey.xray.gui.GuiSelectionScreen;
 import pro.mikey.xray.gui.utils.GuiBase;
 import pro.mikey.xray.gui.utils.ScrollingList;
+import pro.mikey.xray.search.BlockSearchIndex;
 import pro.mikey.xray.store.GameBlockStore;
 
 import javax.annotation.Nullable;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class GuiBlockList extends GuiBase {
     private ScrollingBlockList blockList;
@@ -65,13 +63,7 @@ public class GuiBlockList extends GuiBase {
         if (this.lastSearched.equals(search.getValue()))
             return;
 
-        this.blockList.updateEntries(
-                search.getValue().length() == 0
-                        ? this.blocks
-                        : this.blocks.stream()
-                            .filter(e -> e.getItemStack().getHoverName().getString().toLowerCase().contains(search.getValue().toLowerCase()))
-                            .collect(Collectors.toList())
-        );
+        this.blockList.updateEntries(BlockSearchIndex.get().filter(this.blocks, GuiBlockList::blockId, search.getValue()));
 
         lastSearched = search.getValue();
         this.blockList.setScrollAmount(0);
@@ -81,6 +73,15 @@ public class GuiBlockList extends GuiBase {
     public void renderExtra(GuiGraphics graphics, int x, int y, float partialTicks) {
         search.render(graphics, x, y, partialTicks);
         blockList.render(graphics, x, y, partialTicks);
+
+        if (search.isMouseOver(x, y)) {
+            graphics.renderTooltip(getFontRender(), Component.translatable("xray.tooltips.search"), x, y);
+        }
+    }
+
+    private static String blockId(GameBlockStore.BlockWithItemStack entry) {
+        ResourceLocation key = ForgeRegistries.BLOCKS.getKey(entry.getBlock());
+        return key == null ? null : key.toString();
     }
 
     @Override
@@ -136,9 +137,12 @@ public class GuiBlockList extends GuiBase {
             public void render(GuiGraphics graphics, int entryIdx, int top, int left, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean p_194999_5_, float partialTicks) {
                 Font font = this.parent.minecraft.font;
 
-                ResourceLocation resource = ForgeRegistries.ITEMS.getKey(this.block.getItemStack().getItem());
-                graphics.drawString(font, this.block.getItemStack().getItem().getDescription().getString(), left + 35, top + 7, Color.WHITE.getRGB());
-                graphics.drawString(font, resource != null ? resource.getNamespace() : "", left + 35, top + 17, Color.WHITE.getRGB());
+                ResourceLocation resource = ForgeRegistries.BLOCKS.getKey(this.block.getBlock());
+                String name = this.block.getBlock().getName().getString();
+                String id = resource == null ? "" : resource.toString();
+
+                graphics.drawString(font, font.plainSubstrByWidth(name, entryWidth - 45), left + 35, top + 7, Color.WHITE.getRGB());
+                graphics.drawString(font, font.plainSubstrByWidth(id, entryWidth - 45), left + 35, top + 17, Color.GRAY.getRGB());
 
                 graphics.renderItem(this.block.getItemStack(), left + 8, top + 7);
                 graphics.renderItemDecorations(font, this.block.getItemStack(), left + 8, top + 7);
