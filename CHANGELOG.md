@@ -1,4 +1,6 @@
-## [Unreleased]
+## [2.19.0] - 2026-12-19
+
+First public release of the fork: Advanced XRay for Minecraft 1.20.1 / Forge with rewritten search, a suggestion panel and sectioned outline rendering.
 
 ### Added
 

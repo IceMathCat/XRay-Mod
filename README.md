@@ -1,86 +1,116 @@
-![XRay Logo](.github/assets/xray-forge-logo.svg)
-# Advanced XRay (Forge Edition)
+# Advanced XRay: Search Edition
 
-Minecraft Forge based XRay mod designed to aid players who don't like the ore searching process.
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+![Minecraft 1.20.1](https://img.shields.io/badge/minecraft-1.20.1-green.svg)
+![Forge 47.x](https://img.shields.io/badge/forge-47.x-orange.svg)
+[![Latest release](https://img.shields.io/github/v/release/IceMathCat/XRay-Mod)](https://github.com/IceMathCat/XRay-Mod/releases/latest)
 
-[![Forge Downloads](http://cf.way2muchnoise.eu/256256.svg)](https://www.curseforge.com/minecraft/mc-mods/advanced-xray) [![Forge Available For](http://cf.way2muchnoise.eu/versions/256256.svg)](https://www.curseforge.com/minecraft/mc-mods/advanced-xray)
+Minecraft **1.20.1 / Forge** 的 XRay 透视模组。本仓库是 [AdvancedXRay/XRay-Mod](https://github.com/AdvancedXRay/XRay-Mod) 的社区分支（fork），基于上游 `mc/1.20` 分支，重做了搜索与描边渲染，界面和操作习惯保持原样。
 
-[![GitHub license](https://img.shields.io/github/license/AdvancedXRay/XRay-Mod)](https://github.com/AdvancedXRay/XRay-Mod/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/AdvancedXRay/XRay-Mod)](https://github.com/AdvancedXRay/XRay-Mod/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/AdvancedXRay/XRay-Mod)](https://github.com/AdvancedXRay/XRay-Mod/issues)
-![GitHub all releases](https://img.shields.io/github/downloads/AdvancedXRay/xray-mod/total)
-![GitHub release (latest by date)](https://img.shields.io/github/v/release/AdvancedXRay/xray-mod)
-![GitHub Release Date](https://img.shields.io/github/release-date/AdvancedXRay/xray-mod)
-![GitHub last commit](https://img.shields.io/github/last-commit/AdvancedXRay/xray-mod)
+> [!IMPORTANT]
+> **AI 开发声明**：本分支新增的源码、自检与文档由 AI 编程助手在项目所有者的需求、反馈与发布授权下开发、修订和整理。AI 生成的内容可能仍有错误，细节与验证方式见 [搜索与渲染说明](docs/search-and-render.md)。
 
-##### Looking for the Fabric version? Click the button below :tada:
+## 相比上游新增了什么
 
-<a href="https://github.com/AdvancedXRay/xray-fabric"><img src=".github/assets/xray-fabric-badge.svg" alt="drawing" width="250"/>
-</a>
+### 智能搜索
 
-## Notice
+搜索框同时匹配注册名、命名空间、方块标签、当前语言显示名、拼音全拼和拼音首字母，并支持排除词：
 
-> I'm currently looking for a new developer to take on Advanced XRay for forge and fabric, if you're intrested, please reach out to me on discord at `MiKeY#2628`
+| 写法 | 含义 | 示例 |
+| --- | --- | --- |
+| 裸词 | 任意字段 | `diamond`、`钻石`、`zuanshi`、`zs` |
+| `@ns` / `mod:ns` | 命名空间 | `@minecraft`、`@create` |
+| `#tag` / `tag:tag` | 方块标签，可省略命名空间 | `#forge:ores`、`#ores` |
+| `id:id` / `$id` | 完整注册名 | `id:diamond_ore` |
+| `name:` / `lang:` | 仅当前语言显示名 | `lang:钻石` |
+| `py:` | 仅拼音与首字母 | `py:zuanshi` |
+| `-词` | 排除 | `#forge:ores -stone` |
+| `:on` / `:off` | 只看已开启 / 已关闭描边的方块 | `:on` |
 
-## Feature
+多个词之间是 AND，结果按匹配强度排序（全等 > 前缀 > 子串）。拼音表内嵌在模组里（`assets/xray/pinyin.txt`，来自 MIT 许可的 `mozillazg/pinyin-data`），不需要额外依赖。
 
-- Built using Forge ⚒
-- Clean UI For Adding, Deleting and Editing the blocks you want to X-Ray
-- Full RGB Colour selector
-- Searchable List to find Blocks
-- Add Blocks from your hand
-- Add Blocks you're looking at! 
-- Searchable list of blocks you've added
-- Json store for the blocks you've added. Easy to edit and share!
+### 候选面板（猜你想搜）
 
-## Todo (TBA)
+点一下搜索框就会弹出候选面板：没输入时是「建议」混合页，输入后是匹配页，最合适的一条会以灰字补全，按 `Tab` 接受。候选按来源分层——收藏、最近、常搜、上次点开的方块、模组、标签、方块名、语法提示，以及匹配很少时的「你是不是想搜」。
 
-- Mob support
-- Support for all fluids now it's a new system in 1.14.
+- 显示名不等于搜索词：中文模组名会翻译成 `@modid`（从创造模式标签页名与模组显示名推导），标签名会翻译成 `#tag`（从真实标签注册表反查）
+- 排序：`(0.35 + ln(1+次数)) × (0.25 + 0.5^(天数/14)) × 匹配质量 − 空结果惩罚`
+- 数据只存在本机 `config/axray_suggest.json`，不联网
 
-## How to use
+| 操作 | 效果 |
+| --- | --- |
+| 左键 | 应用候选 |
+| 中键 | 收藏 / 取消收藏 |
+| 右键 | 复制候选对应的搜索词 |
+| `Shift` + 右键 | 从历史中删除该词 |
+| `↑` / `↓` | 选择候选 |
+| `Tab` | 接受灰色内联补全 |
+| `PageUp` / `PageDown`、面板上滚轮 | 翻页 |
+| `Esc` | 只关闭面板，不清空搜索词 |
 
-**Using XRay**
+### 渲染与刷新
 
-> Please note that these aren't always the ones set by default. Be sure to check your controls settings under `XRay` to find the correct keys*
+- 描边按 16×16×16 小节缓存并批量上传，移动镜头不再重建整份顶点缓冲；区块或方块变化只更新对应小节
+- 扫描在客户端线程上按时间片推进，不再用后台线程一次走遍数百万个坐标
+- 方块被挖掉、区块重载、视距变化后不会残留旧描边；绕过 `setBlock` 的更新由慢速一致性检查兜底
+- 描边在 translucent 世界阶段用 `RenderSystem` 状态绘制，对 Embeddium 系渲染优化更友好；线宽与描边粗细选项生效
+- 注册表里的所有方块都可被搜索到，包括没有物品形态的方块
 
-- Press `Backslash` to toggle XRay `ON/OFF`
-- Press `G` to open the `selection & settings` Gui 
+## 安装
 
-**Adding Blocks**
+1. 准备 Minecraft **1.20.1** + **Forge 47.1.79**（或任意 47.x）客户端。
+2. 从 [Releases](https://github.com/IceMathCat/XRay-Mod/releases/latest) 下载 `advanced-xray-forge-1.20.1-2.19.0.jar`，放进实例的 `mods` 文件夹。
+3. 启动游戏。
 
-- Open the `selection & settings` Gui
-- Select the method you'd like to use to add a block, either 
-  - `From hand` *will set up the basic version of the block. So no axis, facing, etc*
-  - `Looking At` *Will set up the complex version of the block, good for blocks you need specifc data from*
-  - `Searching a list` *Like `From hand`, it will only setup a basic block*
-- Set the Name, Color, and anything else you'd like to change
-- Click add and Enable the Block if it's not enabled. You can enable and disable blocks by clicking on them in the Gui.
+仅客户端安装即可；不需要在服务器上安装。
 
-**Editing Blocks**
+## 怎么用
 
-- Right click on any item in the Gui and edit as needed
-- Click save and the changed will be applied instantly
+- `\`：开 / 关透视（可在 按键设置 → XRay 里改键）
+- `G`：打开方块选择与设置界面
+- 搜索框：点一下打开候选面板；直接输入中文、拼音、`@模组`、`#标签` 或 `id:` 都能搜
+- 添加方块后，在界面里**点击条目**即可开启 / 关闭它的描边；新添加的条目默认不描边
+- 界面里可调整扫描半径、描边粗细、岩浆显示，以及候选面板的开关与配额
 
-[![Discord invite link](.github/assets/discord-join-badge.svg)](https://discord.gg/KV7yDTfEkm)
+## 配置
 
-## Previews
+| 文件 | 内容 |
+| --- | --- |
+| `config/xray-client.toml` | `[general]` 描边粗细与覆盖层，`[store]` 扫描半径与岩浆，`[suggest]` 候选面板开关、每页行数与各来源配额 |
+| `config/xray/block_store.json` | 方块列表、颜色与描边开关 |
+| `config/axray_suggest.json` | 搜索词频、最近使用、收藏与点击记录 |
 
-The [Imgur Album](http://imgur.com/a/23dX5)
-![XRAY](http://i.imgur.com/N3KOEaE.png)
+## 兼容性与已知限制
 
-## Use on public servers
+- 只支持 **Minecraft 1.20.1 / Forge**，不支持 Fabric、NeoForge 或其它版本。
+- 在一个装有 Embeddium 0.3.31、Oculus 1.8.1（未启用光影）、ModernFix、Starlight 的大型整合包中实测通过；开启 Oculus 光影时的表现尚未测试。
+- 沿用上游说明：不支持 OptiFine。
+- 候选面板的标签索引要进入世界后才能建立；创造模式标签页重名时只保留第一个模组映射，此时请手动输入 `@modid`。
+- 灰字补全只按候选前缀补全，不会把拼音补成中文名。
+- 在多人服务器上请遵守服务器规则；因使用本模组受到的任何处罚与作者无关。
 
-I **DO NOT** support the use of this mod on any public servers which do not allow this kind of mod. The mod **does** work on servers but I do not approve of, and will not, support anyone that attempts to use this mod on servers. I **do not** have the time to review each issue; I will simply close any issue with server connections in the crash log. 
+## 从源码构建
 
-If you wish to use this mod on private servers then that's on you. If you use this on public servers and are banned then that's on you and I will **not** support your use of this mod in that way. 
+需要 JDK 17。
 
-Join my Discord and ask about how to change the mod to use it on a server, if you can use it on servers or anything related, you will be banned without warning.
+```powershell
+.\gradlew.bat build --no-daemon
+```
 
-## A note on Optifine
-Currently, the mod does not and has not work with Optifine since MC `1.7.x`. I am not sure why the two mods do not work 
-together and due to Optfine being closed source I don't have the ability to investigate it properly. For now, I just recommend not using the two mods together. I hope to have it fixed soon. 
+产物在 `build/libs/`：`advanced-xray-forge-1.20.1-2.19.0.jar` 与 `-sources.jar`。
 
-## Game support system
+## 文档
 
-I only support the last two major versions of Minecraft. For example `1.18` is the current (as of 02/2022) version of Minecraft, thus this is the First major version I support. The last long-lived versions of Minecraft was `1.16` and thus I will continue to support that until `1.18` is replaced by another long-lived version. At that point, I'll switch to `1.XX` & `1.18` for example.
+- [搜索、候选面板与渲染改造说明](docs/search-and-render.md)：匹配规则、候选来源与打分、按键表、配置项、验证方式与限制
+- [CHANGELOG](CHANGELOG.md)
+
+## 许可与致谢
+
+本项目沿用上游的 **GNU General Public License v3.0**，见 [LICENSE](LICENSE)。
+
+- 原版 Advanced XRay：Michael Hillcox（ErrorMikey）与 AdvancedXRay Team，上游仓库 <https://github.com/AdvancedXRay/XRay-Mod>
+- 本分支的搜索、候选面板与渲染改动：IceMathCat
+- 拼音数据：`mozillazg/pinyin-data`（MIT）
+- 候选面板的交互思路参考了 JEI 猜你想搜（[Maixr/JEIGuess](https://github.com/Maixr/JEIGuess)，MIT），实现为本项目自写
+
+本仓库是社区分支，不是 AdvancedXRay 团队的官方版本。

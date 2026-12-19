@@ -1,13 +1,16 @@
 modLoader="javafml" #mandatory
 loaderVersion="[${forge_version_range},)" #mandatory
-credits="ErrorMikey" #optional
-authors="AdvancedXRay Team" #optional
-license="GNU GPL v3.0 (https://github.com/MichaelHillcox/XRay-Mod/blob/master/LICENSE)"
+license="GNU General Public License v3.0 (https://github.com/IceMathCat/XRay-Mod/blob/1.20.1/LICENSE)"
+issueTrackerURL="https://github.com/IceMathCat/XRay-Mod/issues"
+displayURL="https://github.com/IceMathCat/XRay-Mod"
+
 [[mods]]
     modId="xray"
     version="${version}"
-    displayName="Advanced XRay"
-    description="An advanced XRay mod for Minecraft."
+    displayName="Advanced XRay: Search Edition"
+    authors="AdvancedXRay Team, IceMathCat"
+    credits="Fork of Advanced XRay by Michael Hillcox (ErrorMikey) and the AdvancedXRay Team. Smart search, suggestion panel and outline rendering rework by IceMathCat."
+    description="A 1.20.1 Forge fork of Advanced XRay: pinyin and syntax search, a ranked suggestion panel, and a sectioned outline renderer."
 
 [[dependencies.xray]]
     modId="forge"

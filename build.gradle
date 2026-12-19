@@ -1,14 +1,11 @@
 plugins {
     id "dev.architectury.loom" version "1.2-SNAPSHOT"
-    id 'maven-publish'
-    id "com.matthewprenger.cursegradle" version "1.4.0"
 }
 
 sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = 17
 
-def ENV = System.getenv()
-version = "${minecraft_version}-${mod_version}-build.${ENV.GITHUB_RUN_NUMBER ?: 9999}"
-group= "pro.mikey"
+version = "${minecraft_version}-${mod_version}"
+group = "pro.mikey"
 archivesBaseName = "advanced-xray-forge"
 
 loom {
@@ -53,12 +50,6 @@ dependencies {
     forge "net.neoforged:forge:${project.minecraft_version}-${project.forge_version}"
 }
 
-repositories {
-    maven {
-        url "https://maven.saps.dev/mirror"
-    }
-}
-
 compileJava {
     options.encoding = "UTF-8"
 }
@@ -74,49 +65,13 @@ jar {
 
     manifest {
         attributes([
-                "Specification-Title"     : "Advanced XRay",
-                "Specification-Vendor"    : "Advanced XRay",
+                "Specification-Title"     : "Advanced XRay: Search Edition",
+                "Specification-Vendor"    : "AdvancedXRay Team / IceMathCat",
                 "Specification-Version"   : "1",
-                "Implementation-Title"    : "Advanced XRay",
+                "Implementation-Title"    : "Advanced XRay: Search Edition",
                 "Implementation-Version"  : version,
-                "Implementation-Vendor"   : "Advanced XRay",
+                "Implementation-Vendor"   : "AdvancedXRay Team / IceMathCat",
                 "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
-    }
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            artifactId = rootProject.archivesBaseName
-            from components.java
-        }
-    }
-
-    repositories {
-        if (ENV.SAPS_TOKEN) {
-            maven {
-                url "https://maven.saps.dev/releases"
-                credentials {
-                    username = "mikeymods"
-                    password = "${ENV.SAPS_TOKEN}"
-                }
-            }
-        }
-    }
-}
-
-if (ENV.CURSE_DEPLOY_TOKEN) {
-    curseforge {
-        apiKey = ENV.CURSE_DEPLOY_TOKEN
-        project {
-            id = project.curse_id
-            releaseType = "release"
-            addGameVersion "Forge"
-            addGameVersion "$minecraft_version"
-            changelog = file("./CHANGELOG.md")
-            changelogType = 'markdown'
-            mainArtifact(remapJar)
-        }
     }
 }
