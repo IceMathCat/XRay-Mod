@@ -31,6 +31,9 @@
 - Scans resolve blocks through an identity table instead of allocating a
   registry name string per block
 - Line smoothing is disabled and the outline thickness option is applied
+- Outlines are emitted in the translucent world stage and switch GL state
+  through `RenderSystem`, which keeps Embeddium based packs in a consistent
+  depth state
 
 ### Fixed
 
@@ -38,6 +41,11 @@
   the view distance changes; block updates that bypass `setBlock`, chunk
   load/unload and a slow consistency pass are all covered
 - Outlines outside the scanned area are removed instead of being drawn
+- A fresh install drew nothing: the ore list seeded from the ore tag was
+  created disabled for every entry, so outlines only appeared after ticking
+  entries by hand
+- Search box tooltips wrap at a fixed width instead of overflowing on small
+  windows or large GUI scales
 
 ### Build
 

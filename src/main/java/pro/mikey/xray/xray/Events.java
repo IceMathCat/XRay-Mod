@@ -27,12 +27,30 @@ public class Events {
         XrayWorldCache.get().tick();
     }
 
+    /** True once a later world stage has been seen, which retires the cutout fallback. */
+    private static boolean laterStagesRun;
+
     public static void onWorldRenderLast(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
+        RenderLevelStageEvent.Stage stage = event.getStage();
+        boolean translucent = stage == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS;
+
+        if (!translucent && stage != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
             return;
         }
 
-        if (Controller.isXRayActive() && Minecraft.getInstance().player != null) {
+        if (!Controller.isXRayActive() || Minecraft.getInstance().player == null) {
+            return;
+        }
+
+        if (translucent) {
+            laterStagesRun = true;
+            Render.renderBlocks(event);
+            return;
+        }
+
+        // Some pipelines skip the translucent stage; fall back to the cutout
+        // stage only until the later stage has been observed at least once.
+        if (!laterStagesRun) {
             Render.renderBlocks(event);
         }
     }

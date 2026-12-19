@@ -7,11 +7,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import pro.mikey.xray.Configuration;
 import pro.mikey.xray.store.BlockStore;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Set;
 
 public class Controller {
     private static final int maxStepsToScan = 5;
+    private static final Logger LOGGER = LoggerFactory.getLogger("XRay/Controller");
 
     // Block blacklist
     // Todo: move this to a configurable thing
@@ -45,6 +48,9 @@ public class Controller {
         if (!xrayActive) {
             xrayActive = true;
             XrayWorldCache.get().requestFullRescan();
+
+            LOGGER.info("[XRay] enabled: storeEntries={} radius={} halfRange={} sections={}",
+                    blockStore.getStore().size(), getRadius(), getHalfRange(), XrayWorldCache.get().sectionCount());
 
             if (!Configuration.general.showOverlay.get() && Minecraft.getInstance().player != null) {
                 Minecraft.getInstance().player.displayClientMessage(Component.translatable("xray.toggle.activated"), false);

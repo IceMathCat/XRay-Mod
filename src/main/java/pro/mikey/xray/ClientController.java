@@ -59,7 +59,10 @@ public class ClientController {
 
         KeyBindings.setup();
         List<BlockData.SerializableBlockData> data = ClientController.blockStore.read();
-        if( data.isEmpty() )
+        // Tags are not bound during common setup, so seeding the ore list here
+        // would write an empty file. The list is seeded from the GUI instead,
+        // where the world (and its tags) are already loaded.
+        if (data.isEmpty())
             return;
 
         ArrayList<BlockData> map = BlockStore.getFromSimpleBlockList(data);

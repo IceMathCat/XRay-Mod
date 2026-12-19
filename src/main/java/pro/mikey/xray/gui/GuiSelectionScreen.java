@@ -253,7 +253,10 @@ public class GuiSelectionScreen extends GuiBase {
             graphics.drawString(getFontRender(), I18n.get("xray.single.search"), getWidth() / 2 - 130, getHeight() / 2 - 101, Color.GRAY.getRGB());
 
         if (search.isMouseOver(x, y)) {
-            graphics.renderTooltip(getFontRender(), Component.translatable("xray.tooltips.search"), x, y);
+            // Wrapped to 190px so small windows and large GUI scales never
+            // push the block of hints off screen; the text also carries newlines.
+            graphics.renderTooltip(getFontRender(),
+                    getFontRender().split(Component.translatable("xray.tooltips.search"), 190), x, y);
         }
     }
 

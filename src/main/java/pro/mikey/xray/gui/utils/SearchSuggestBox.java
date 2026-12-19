@@ -267,7 +267,7 @@ public final class SearchSuggestBox {
         }
 
         if (mouseX >= panelX + panelWidth - 14 && mouseX < panelX + panelWidth - 2 && mouseY >= panelY + 1 && mouseY < panelY + TITLE_HEIGHT) {
-            graphics.renderTooltip(font, Component.translatable("xray.tooltips.suggest"), mouseX, mouseY);
+            graphics.renderTooltip(font, font.split(Component.translatable("xray.tooltips.suggest"), 190), mouseX, mouseY);
         }
     }
 

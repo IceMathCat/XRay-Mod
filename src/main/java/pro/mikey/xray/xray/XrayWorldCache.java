@@ -27,6 +27,8 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Section based cache of the blocks that XRay should outline.
@@ -40,6 +42,7 @@ import org.joml.Matrix4f;
  */
 public final class XrayWorldCache {
     private static final XrayWorldCache INSTANCE = new XrayWorldCache();
+    private static final Logger LOGGER = LoggerFactory.getLogger("XRay/Scan");
 
     /** Time budget for scanning per client tick, in nanoseconds. */
     private static final long SCAN_BUDGET_NANOS = 2_000_000L;
@@ -60,6 +63,7 @@ public final class XrayWorldCache {
     private boolean validationOrderDirty = true;
     private long mappingSignature = Long.MIN_VALUE;
     private int validationCursor;
+    private long lastDiagLog;
 
     private XrayWorldCache() {
     }
@@ -74,6 +78,14 @@ public final class XrayWorldCache {
 
     public int sectionCount() {
         return sections.size();
+    }
+
+    public int blockCount() {
+        int total = 0;
+        for (SectionData data : sections.values()) {
+            total += data.size();
+        }
+        return total;
     }
 
     /** Drops every cached section and closes its GPU buffer. */
@@ -136,6 +148,13 @@ public final class XrayWorldCache {
 
         scanPending();
         validateNextSection();
+
+        long now = System.currentTimeMillis();
+        if (now - lastDiagLog > 5_000L) {
+            lastDiagLog = now;
+            LOGGER.info("[XRay] scan: sections={} pending={} queued={} center={} halfRange={}",
+                    sections.size(), pending.size(), queue.size(), center, Controller.getHalfRange());
+        }
     }
 
     /** Incremental update for a single block change reported by the level. */

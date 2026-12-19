@@ -80,7 +80,10 @@ public class GuiBlockList extends GuiBase {
         blockList.render(graphics, x, y, partialTicks);
 
         if (search.isMouseOver(x, y)) {
-            graphics.renderTooltip(getFontRender(), Component.translatable("xray.tooltips.search"), x, y);
+            // Wrapped to 190px so small windows and large GUI scales never
+            // push the block of hints off screen; the text also carries newlines.
+            graphics.renderTooltip(getFontRender(),
+                    getFontRender().split(Component.translatable("xray.tooltips.search"), 190), x, y);
         }
     }
 
