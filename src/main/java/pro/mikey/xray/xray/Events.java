@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.event.TickEvent;
+import pro.mikey.xray.search.suggest.SuggestionStore;
 
 public class Events {
     /** Called whenever the client level reports a new state for a position. */
@@ -16,6 +17,8 @@ public class Events {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
+
+        SuggestionStore.get().tick();
 
         if (Minecraft.getInstance().player == null || Minecraft.getInstance().level == null) {
             return;

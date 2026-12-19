@@ -52,5 +52,21 @@
   "xray.config.open": "Open XRay Menu",
   "xray.toggle.activated": "XRay activated",
   "xray.toggle.deactivated": "XRay deactivated",
-  "xray.tooltips.search": "Searches names, ids, namespaces, tags and pinyin.\nUse @mod, #tag, id:<id>, py:<pinyin>; put -word to exclude.\nExample: #forge:ores -stone"
+  "xray.tooltips.search": "Searches names, ids, namespaces, tags and pinyin.\nUse @mod, #tag, id:<id>, py:<pinyin>; put -word to exclude.\nExample: #forge:ores -stone",
+  "xray.tooltips.suggest": "Click the search box to open candidates.\nLeft applies, middle stars, right copies the query, shift+right forgets it.\nUp/down selects, tab accepts the gray completion, page up/down flips pages, escape only closes the panel.\nRows shown as @ or # translate into the syntax that actually matches.",
+  "xray.suggest.page.mixed": "Suggested",
+  "xray.suggest.page.favorite": "Starred",
+  "xray.suggest.page.recent": "Recent",
+  "xray.suggest.page.frequent": "Frequent",
+  "xray.suggest.page.mod": "Mods",
+  "xray.suggest.page.tag": "Tags",
+  "xray.suggest.page.example": "Examples",
+  "xray.suggest.page.match": "Matches",
+  "xray.suggest.page.none": "No match",
+  "xray.suggest.didyoumean": "Did you mean",
+  "xray.suggest.count": "%s blocks",
+  "xray.suggest.example.mod": "Filter by mod",
+  "xray.suggest.example.tag": "Filter by tag",
+  "xray.suggest.example.id": "Registry id fragment",
+  "xray.suggest.example.pinyin": "Pinyin search"
 }

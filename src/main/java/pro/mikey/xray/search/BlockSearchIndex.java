@@ -22,6 +22,7 @@ public final class BlockSearchIndex {
     private static final BlockSearchIndex INSTANCE = new BlockSearchIndex();
 
     private final Map<String, SearchEntry> entries = new HashMap<>();
+    private List<SearchEntry> allEntries;
     private String language = "";
 
     private BlockSearchIndex() {
@@ -34,6 +35,30 @@ public final class BlockSearchIndex {
     /** Drops cached names, e.g. after the player changes language. */
     public void invalidate() {
         entries.clear();
+        allEntries = null;
+    }
+
+    /**
+     * Every registered block as a search entry, built once per language.
+     * Used by the suggestion engine, which needs names, pinyin and tags together.
+     */
+    public List<SearchEntry> allEntries() {
+        refreshLanguage();
+        if (allEntries == null) {
+            List<SearchEntry> list = new ArrayList<>();
+            for (Block block : ForgeRegistries.BLOCKS) {
+                ResourceLocation key = ForgeRegistries.BLOCKS.getKey(block);
+                if (key == null) {
+                    continue;
+                }
+                SearchEntry entry = entry(key.toString());
+                if (entry != null) {
+                    list.add(entry);
+                }
+            }
+            allEntries = list;
+        }
+        return allEntries;
     }
 
     /**
@@ -110,6 +135,7 @@ public final class BlockSearchIndex {
         if (!current.equals(language)) {
             language = current;
             entries.clear();
+            allEntries = null;
         }
     }
 

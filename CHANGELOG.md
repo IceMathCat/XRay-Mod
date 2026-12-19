@@ -10,6 +10,17 @@
 - Every block in the registry is listed, including blocks without an item
   form
 - Search syntax tooltip on the search boxes
+- Suggestion panel on the search boxes: click to see starred, recent,
+  frequent, recently opened and recommended rows, and rows translate a
+  display name into the syntax that actually matches (`@mod`, `#tag`)
+- Candidate rows are ranked by frequency, freshness (14 day half life) and
+  match quality, with a did-you-mean row when a query matches almost
+  nothing
+- Gray inline completion (tab accepts), page up/down paging, middle click to
+  star, right click to copy the query, shift+right to forget it
+- Suggestion data lives in `config/axray_suggest.json`; the `[suggest]`
+  config section controls the panel, its per source quotas and the history
+  size
 
 ### Changed
 

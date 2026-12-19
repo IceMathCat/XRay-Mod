@@ -32,9 +32,11 @@ import pro.mikey.xray.gui.manage.GuiBlockList;
 import pro.mikey.xray.gui.manage.GuiEdit;
 import pro.mikey.xray.gui.utils.GuiBase;
 import pro.mikey.xray.gui.utils.ScrollingList;
+import pro.mikey.xray.gui.utils.SearchSuggestBox;
 import pro.mikey.xray.gui.utils.SupportButton;
 import pro.mikey.xray.keybinding.KeyBindings;
 import pro.mikey.xray.search.BlockSearchIndex;
+import pro.mikey.xray.search.suggest.SuggestEngine;
 import pro.mikey.xray.store.BlockStore;
 import pro.mikey.xray.utils.BlockData;
 import pro.mikey.xray.xray.Controller;
@@ -52,6 +54,7 @@ public class GuiSelectionScreen extends GuiBase {
 
     private Button distButtons;
     private EditBox search;
+    private SearchSuggestBox searchBox;
     public ItemRenderer render;
 
     private String lastSearch = "";
@@ -88,8 +91,8 @@ public class GuiSelectionScreen extends GuiBase {
         this.scrollList = new ScrollingBlockList((getWidth() / 2) - 37, getHeight() / 2 + 10, 203, 185, this.itemList, this);
         addRenderableWidget(this.scrollList);
 
-        this.search = new EditBox(getFontRender(), getWidth() / 2 - 137, getHeight() / 2 - 105, 202, 18, Component.empty());
-        this.search.setCanLoseFocus(true);
+        this.searchBox = new SearchSuggestBox(getFontRender(), getWidth() / 2 - 137, getHeight() / 2 - 105, 202, 18, this::updateSearch);
+        this.search = this.searchBox.editBox();
 
         // side bar buttons
         addRenderableWidget(new SupportButtonInner((getWidth() / 2) + 79, getHeight() / 2 - 60, 120, 20, I18n.get("xray.input.add"), "xray.tooltips.add_block", button -> {
@@ -165,7 +168,19 @@ public class GuiSelectionScreen extends GuiBase {
             this.onClose();
             return true;
         }
+        if (searchBox != null && searchBox.keyPressed(keyCode, scanCode, modifiers)) {
+            return true;
+        }
+
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (searchBox != null && searchBox.mouseScrolled(mouseX, mouseY, delta)) {
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
     private void updateSearch() {
@@ -202,17 +217,23 @@ public class GuiSelectionScreen extends GuiBase {
     public void tick() {
         super.tick();
 
-        if (search != null) {
-            search.tick();
+        if (searchBox != null) {
+            searchBox.tick();
         }
 
         updateSearch();
+
+        if (searchBox != null) {
+            searchBox.setResultCount(itemList.size());
+        }
     }
 
     @Override
     public boolean mouseClicked(double x, double y, int mouse) {
-        if (search.mouseClicked(x, y, mouse))
+        if (searchBox != null && searchBox.mouseClicked(x, y, mouse)) {
             this.setFocused(search);
+            return true;
+        }
 
         if (mouse == 1 && distButtons.isMouseOver(x, y)) {
             Controller.decrementCurrentDist();
@@ -225,7 +246,7 @@ public class GuiSelectionScreen extends GuiBase {
 
     @Override
     public void renderExtra(GuiGraphics graphics, int x, int y, float partialTicks) {
-        this.search.render(graphics, x, y, partialTicks);
+        this.searchBox.render(graphics, x, y, partialTicks);
         this.scrollList.render(graphics, x, y, partialTicks);
 
         if (!search.isFocused() && search.getValue().equals(""))
@@ -238,6 +259,10 @@ public class GuiSelectionScreen extends GuiBase {
 
     @Override
     public void removed() {
+        if (searchBox != null) {
+            SuggestEngine.noteSettled(searchBox.value(), itemList.size());
+        }
+
         Configuration.store.radius.save();
         ClientController.blockStore.write(new ArrayList<>(Controller.getBlockStore().getStore().values()));
 
@@ -264,6 +289,10 @@ public class GuiSelectionScreen extends GuiBase {
         public void setSelected(@Nullable BlockSlot entry, int mouse) {
             if (entry == null)
                 return;
+
+            if (parent.searchBox != null) {
+                SuggestEngine.notePicked(parent.searchBox.value(), entry.block.getBlockName());
+            }
 
             if (GuiSelectionScreen.hasShiftDown()) {
                 Minecraft.getInstance().player.closeContainer();

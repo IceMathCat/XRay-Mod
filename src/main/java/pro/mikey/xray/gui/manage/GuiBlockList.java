@@ -13,7 +13,9 @@ import pro.mikey.xray.ClientController;
 import pro.mikey.xray.gui.GuiSelectionScreen;
 import pro.mikey.xray.gui.utils.GuiBase;
 import pro.mikey.xray.gui.utils.ScrollingList;
+import pro.mikey.xray.gui.utils.SearchSuggestBox;
 import pro.mikey.xray.search.BlockSearchIndex;
+import pro.mikey.xray.search.suggest.SuggestEngine;
 import pro.mikey.xray.store.GameBlockStore;
 
 import javax.annotation.Nullable;
@@ -25,6 +27,7 @@ public class GuiBlockList extends GuiBase {
     private ScrollingBlockList blockList;
     private ArrayList<GameBlockStore.BlockWithItemStack> blocks;
     private EditBox search;
+    private SearchSuggestBox searchBox;
     private String lastSearched = "";
 
     public GuiBlockList() {
@@ -34,10 +37,11 @@ public class GuiBlockList extends GuiBase {
 
     @Override
     public void init() {
-        this.blockList = new ScrollingBlockList((getWidth() / 2) + 1, getHeight() / 2 - 12, 202, 185, this.blocks);
+        this.blockList = new ScrollingBlockList((getWidth() / 2) + 1, getHeight() / 2 - 12, 202, 185, this.blocks, this);
         addRenderableWidget(this.blockList);
 
-        search = new EditBox(getFontRender(), getWidth() / 2 - 100, getHeight() / 2 + 85, 140, 18, Component.literal(""));
+        this.searchBox = new SearchSuggestBox(getFontRender(), getWidth() / 2 - 100, getHeight() / 2 + 85, 140, 18, this::reloadBlocks);
+        search = this.searchBox.editBox();
         search.setFocused(true);
         this.setFocused(search);
 
@@ -52,10 +56,11 @@ public class GuiBlockList extends GuiBase {
 
     @Override
     public void tick() {
-        search.tick();
+        searchBox.tick();
         if (!search.getValue().equals(this.lastSearched))
             reloadBlocks();
 
+        searchBox.setResultCount(blockList.children().size());
         super.tick();
     }
 
@@ -71,7 +76,7 @@ public class GuiBlockList extends GuiBase {
 
     @Override
     public void renderExtra(GuiGraphics graphics, int x, int y, float partialTicks) {
-        search.render(graphics, x, y, partialTicks);
+        searchBox.render(graphics, x, y, partialTicks);
         blockList.render(graphics, x, y, partialTicks);
 
         if (search.isMouseOver(x, y)) {
@@ -86,23 +91,39 @@ public class GuiBlockList extends GuiBase {
 
     @Override
     public boolean mouseClicked(double x, double y, int button) {
-        if( this.search.mouseClicked (x, y, button) )
+        if (searchBox.mouseClicked(x, y, button)) {
             this.setFocused(this.search);
+            return true;
+        }
 
         return super.mouseClicked(x, y, button);
     }
 
     @Override
-    public boolean mouseScrolled(double p_mouseScrolled_1_, double p_mouseScrolled_3_, double p_mouseScrolled_5_) {
-        blockList.mouseScrolled(p_mouseScrolled_1_, p_mouseScrolled_3_, p_mouseScrolled_5_);
-        return super.mouseScrolled(p_mouseScrolled_1_, p_mouseScrolled_3_, p_mouseScrolled_5_);
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (searchBox.keyPressed(keyCode, scanCode, modifiers)) {
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (searchBox.mouseScrolled(mouseX, mouseY, delta)) {
+            return true;
+        }
+        blockList.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
     static class ScrollingBlockList extends ScrollingList<ScrollingBlockList.BlockSlot> {
         static final int SLOT_HEIGHT = 35;
 
-        ScrollingBlockList(int x, int y, int width, int height, List<GameBlockStore.BlockWithItemStack> blocks) {
+        private final GuiBlockList owner;
+
+        ScrollingBlockList(int x, int y, int width, int height, List<GameBlockStore.BlockWithItemStack> blocks, GuiBlockList owner) {
             super(x, y, width, height, SLOT_HEIGHT);
+            this.owner = owner;
             this.updateEntries(blocks);
         }
 
@@ -110,6 +131,10 @@ public class GuiBlockList extends GuiBase {
         public void setSelected(@Nullable BlockSlot entry) {
             if (entry == null)
                 return;
+
+            if (owner != null && owner.searchBox != null) {
+                SuggestEngine.notePicked(owner.searchBox.value(), blockId(entry.getBlock()));
+            }
 
             Minecraft.getInstance().player.closeContainer();
             Minecraft.getInstance().setScreen(new GuiAddBlock(entry.getBlock().getBlock(), GuiBlockList::new));

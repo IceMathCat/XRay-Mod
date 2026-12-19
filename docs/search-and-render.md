@@ -47,7 +47,48 @@
 另有每 tick 轮询一个 section 的一致性校验作兜底（只校验已有命中格，成本极低），任何漏网变更在数秒内自愈。
 变化同时会标记对应 section 脏，渲染阶段只重建该 section，因此方块被打掉当帧即消失。
 
+## 智能候选面板
+
+搜索框点一下弹出候选面板，思路对齐全网通行的「浏览器地址栏」式搜索（参考 MIT 授权的 JEI 猜你想搜）：**显示名不等于搜索词**，候选按来源分层，再按频率 × 新鲜度 × 匹配质量排序。
+
+| 徽标 | 来源 | 内容 |
+|---|---|---|
+| F | 收藏 | 中键选中的词，第一页优先 |
+| R | 最近 | 搜索过且有结果的词，按最后使用时间 |
+| C | 常搜 | 搜索次数 > 1，按次数 |
+| L | 上次 | 某个搜索词之后你打开过的方块 |
+| S | 建议 | 从 `#forge:ores` 等标签里按天轮换的样本 |
+| M | 模组 | 命名空间显示名，点击填 `@namespace` |
+| T | 标签 | 命中方块所属的标签，点击填 `#tag` |
+| N | 名称 | 方块名/拼音命中，点击按名称搜索 |
+| X | 语法 | `@`、`#`、`id:`、`py:` 的补全提示 |
+| ? | 修正 | 匹配太少时的编辑距离纠错 |
+
+显示名到搜索词的翻译规则：方块名精确命中时保持原词；否则查 mod 显示名（`ModList` 显示名 + `itemGroup.<modid>` 翻译 + **创造模式标签页名 → 页内唯一非 minecraft 命名空间**），命中则填 `@ns`；已带 `@`/`#`/`id:`/`py:`/`name:`/`tag:`/`mod:` 的词原样保留。
+
+交互：左键应用、中键收藏/取消、右键复制搜索词、Shift+右键从历史删除；↑↓ 选择、Tab 接受灰字补全、PageUp/PageDown 翻页、Esc 只关面板；滚轮在面板上翻页。面板会按屏幕空间自动向下或向上展开。
+
+配置在 `[suggest]` 段：`enabled`、`rowsPerPage`、`favorites`/`recent`/`frequent`/`lastPicks`/`recommend` 五个配额、`corrections`、`inlineCompletion`、`maxHistory`。
+
+数据落在 `config/axray_suggest.json`：词频、最后使用时间、空结果次数、收藏、屏蔽、`查询词 → 方块` 点击记录。`Events.tickEnd` 每 10 秒防抖写盘。记录时会把被覆盖的短前缀（如输入 `diamond` 过程中的 `dia`）一并删掉。
+
+排序：`(0.35 + ln(1+次数)) × (0.25 + 0.5^(天数/14)) × 匹配质量 − 空结果惩罚`，匹配质量为精确 1.0 / 前缀 0.8 / 包含 0.55，拼音命中按 0.85 折算。
+
+代码位置：`search/suggest/`（`SuggestEngine` 组装、`BlockAliasIndex` 别名推导、`SuggestionStore` 持久化、`SuggestScore`、`SuggestCorrections`、`Suggestion`）与 `gui/utils/SearchSuggestBox`（面板与输入）。
+
+
 ## 验证
+
+```powershell
+# 候选排序与纠错自检（纯 JVM）
+$suggest = @(
+  'src/main/java/pro/mikey/xray/search/suggest/SuggestScore.java',
+  'src/main/java/pro/mikey/xray/search/suggest/SuggestCorrections.java',
+  'src/test/java/pro/mikey/xray/search/suggest/SuggestSelfTest.java'
+)
+javac -encoding UTF-8 -d out-suggest $suggest
+java -cp out-suggest pro.mikey.xray.search.suggest.SuggestSelfTest
+```
 
 ```powershell
 # 搜索核心自检（纯 JVM，不启动游戏）
@@ -71,3 +112,6 @@ java -cp out pro.mikey.xray.search.SearchSelfTest src/main/resources/assets/xray
 - 拼音表覆盖 CJK 基本区（U+4E00–U+9FFF）；扩展区生僻字退化为字面匹配。
 - 多音字读音组合超过上限时后续字只保留首个读音，极端情况下可能漏匹配某个冷门读音。
 - 圆形半径外不绘制，与原有「按块半径扫描」语义保持一致，未引入视锥剔除以避免误裁剪风险。
+- 标签索引要进入世界后才可用（tag 注册表此时才填充）；在此之前打开面板标签页为空，下次打开会重试。
+- 创造模式标签页名重复时只保留第一个映射（多个 mod 共用「装饰方块」这类页名），此时需要手输 `@modid`；面板里点击对应行会复制/填入实际命名空间。
+- 灰字补全按最佳候选的前缀补，输入拼音不会补成中文名；拼音匹配只在输入为纯 ASCII 时计算，中文输入直接走名称匹配。
